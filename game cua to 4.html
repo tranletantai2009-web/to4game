@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOS Word Master - Mailings, Review, View</title>
+    <style>
+        :root { --word-blue: #2b579a; --bg: #f3f2f1; --success: #28a745; --error: #dc3545; }
+        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); margin: 0; padding: 15px; color: #333; }
+        .container { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 600px; margin: auto; overflow: hidden; }
+        .header { background: var(--word-blue); color: white; padding: 20px; text-align: center; }
+        .tab-menu { display: flex; background: #eee; }
+        .tab-link { flex: 1; padding: 12px; text-align: center; cursor: pointer; border: none; font-weight: bold; background: #eee; }
+        .tab-link.active { background: white; color: var(--word-blue); border-bottom: 3px solid var(--word-blue); }
+        .content { padding: 20px; display: none; }
+        .content.active { display: block; }
+        .step-box { background: #f9f9f9; border-left: 4px solid var(--word-blue); padding: 10px; margin: 10px 0; border-radius: 4px; font-size: 0.9em; }
+        .btn-game { width: 100%; padding: 15px; background: var(--success); color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 15px; font-size: 16px; }
+        
+        /* Quiz Styling */
+        .quiz-section { display: none; padding: 20px; }
+        .option-btn { display: block; width: 100%; padding: 15px; margin: 10px 0; text-align: left; border: 1px solid #ddd; border-radius: 8px; background: white; font-size: 15px; transition: 0.2s; }
+        .option-btn:active { transform: scale(0.98); }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        #feedback { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; line-height: 1.4; }
+        #next-btn { display: none; margin-top: 15px; background: var(--word-blue); color: white; border: none; padding: 12px 25px; border-radius: 5px; float: right; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🎮 MOS WORD MASTER</h1>
+        <p>Mailings • Review • View</p>
+    </div>
+
+    <div class="tab-menu" id="main-nav">
+        <button class="tab-link active" onclick="openTab(event, 'Mailings')">Mailings</button>
+        <button class="tab-link" onclick="openTab(event, 'Review')">Review</button>
+        <button class="tab-link" onclick="openTab(event, 'View')">View</button>
+    </div>
+
+    <div id="Mailings" class="content active">
+        <h3>📩 Tab Mailings (Trộn thư)</h3>
+        <div class="step-box">
+            <b>1. Start Mail Merge:</b> Chọn kiểu (Letter, Label...).<br>
+            <b>2. Select Recipients:</b> Chọn file danh sách người nhận.<br>
+            <b>3. Insert Merge Field:</b> Chèn các ô thông tin vào văn bản.<br>
+            <b>4. Preview Results:</b> Xem trước nội dung sau khi trộn.<br>
+            <b>5. Finish & Merge:</b> Xuất kết quả cuối cùng.
+        </div>
+    </div>
+
+    <div id="Review" class="content">
+        <h3>📝 Tab Review (Kiểm duyệt)</h3>
+        <div class="step-box">
+            <b>1. Spelling & Grammar:</b> Sửa lỗi chính tả.<br>
+            <b>2. New Comment:</b> Thêm ghi chú cho văn bản.<br>
+            <b>3. Track Changes:</b> Bật/Tắt theo dõi chỉnh sửa.<br>
+            <b>4. Accept/Reject:</b> Chấp nhận hoặc từ chối sửa đổi.<br>
+            <b>5. Compare:</b> So sánh 2 tài liệu.
+        </div>
+    </div>
+
+    <div id="View" class="content">
+        <h3>👁️ Tab View (Hiển thị)</h3>
+        <div class="step-box">
+            <b>1. Views:</b> Chế độ Read Mode, Print Layout.<br>
+            <b>2. Navigation Pane:</b> Hiện bảng mục lục bên trái.<br>
+            <b>3. Zoom:</b> Phóng to/thu nhỏ trang.<br>
+            <b>4. Split:</b> Chia đôi màn hình cùng 1 file.<br>
+            <b>5. Side by Side:</b> Xem 2 file cạnh nhau.
+        </div>
+    </div>
+
+    <div id="learn-footer" style="padding: 20px;">
+        <button class="btn-game" onclick="startQuiz()">BẮT ĐẦU KIỂM TRA ➔</button>
+    </div>
+
+    <div id="quiz-section" class="quiz-section">
+        <div id="score-label" style="font-size: 0.9em; color: #666; margin-bottom: 10px;"></div>
+        <h3 id="question-text" style="margin-top: 0;">Câu hỏi</h3>
+        <div id="options-container"></div>
+        <div id="feedback"></div>
+        <button id="next-btn" onclick="nextQuestion()">Câu tiếp theo ➔</button>
+        <div style="clear: both;"></div>
+    </div>
+</div>
+
+<script>
+    function openTab(evt, tabName) {
+        var i, content, tablinks;
+        content = document.getElementsByClassName("content");
+        for (i = 0; i < content.length; i++) { content[i].style.display = "none"; }
+        tablinks = document.getElementsByClassName("tab-link");
+        for (i = 0; i < tablinks.length; i++) { tablinks[i].className = tablinks[i].className.replace(" active", ""); }
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.className += " active";
+    }
+
+    const quizData = [
+        { q: "Sắp xếp đúng quy trình Mail Merge trong thẻ Mailings?", a: ["Finish -> Select -> Insert", "Select Recipients -> Insert Merge Field -> Finish & Merge", "Insert -> Select -> Finish"], c: 1, e: "Quy trình chuẩn: Phải chọn danh sách người nhận trước, sau đó mới có dữ liệu để chèn (Insert), cuối cùng mới hoàn tất." },
+        { q: "Để bật chế độ theo dõi mọi thay đổi (xóa, thêm) trên tài liệu, bạn dùng?", a: ["New Comment", "Navigation Pane", "Track Changes"], c: 2, e: "Track Changes nằm trong thẻ Review, dùng để ghi lại mọi dấu vết chỉnh sửa." },
+        { q: "Muốn hiển thị bảng mục lục bên trái để di chuyển nhanh giữa các trang, bạn vào View và chọn?", a: ["Navigation Pane", "Gridlines", "Read Mode"], c: 0, e: "Navigation Pane (Bảng điều hướng) giúp bạn quản lý cấu trúc file Word cực nhanh." },
+        { q: "Trong Review, nếu bạn đồng ý với một thay đổi của đồng nghiệp, bạn chọn nút nào?", a: ["Reject", "Accept", "Compare"], c: 1, e: "Accept dùng để giữ lại thay đổi đó, Reject dùng để hủy bỏ thay đổi và quay về nội dung cũ." },
+        { q: "Để xem 2 trang văn bản hiển thị cùng một lúc trên màn hình, bạn chọn?", a: ["Side by Side", "One Page", "Multiple Pages"], c: 2, e: "Multiple Pages (Nhiều trang) hoặc Zoom nhỏ lại sẽ giúp bạn thấy nhiều trang cùng lúc." }
+    ];
+
+    let currentQ = 0; let score = 0; let canClick = true;
+
+    function startQuiz() {
+        document.querySelectorAll('.content').forEach(c => c.style.display = 'none');
+        document.getElementById('main-nav').style.display = 'none';
+        document.getElementById('learn-footer').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        canClick = true;
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        if(currentQ >= quizData.length) {
+            document.getElementById('quiz-section').innerHTML = `<h2 style='text-align:center'>Kết quả: ${score}/${quizData.length * 10}</h2><p style='text-align:center'>Bạn đã hoàn thành khóa huấn luyện!</p><button class='btn-game' onclick='location.reload()'>HỌC LẠI</button>`;
+            return;
+        }
+
+        let q = quizData[currentQ];
+        document.getElementById('score-label').innerText = `Câu hỏi ${currentQ + 1}/${quizData.length} | Điểm: ${score}`;
+        document.getElementById('question-text').innerText = q.q;
+        
+        let html = "";
+        q.a.forEach((opt, i) => {
+            html += `<button class="option-btn" id="opt-${i}" onclick="checkAnswer(${i})">${opt}</button>`;
+        });
+        document.getElementById('options-container').innerHTML = html;
+    }
+
+    function checkAnswer(selectedIdx) {
+        if(!canClick) return;
+        canClick = false;
+
+        let q = quizData[currentQ];
+        let feedback = document.getElementById('feedback');
+        let options = document.getElementsByClassName('option-btn');
+
+        if(selectedIdx === q.c) {
+            options[selectedIdx].classList.add('correct');
+            feedback.innerHTML = `<b style="color:var(--success)">Chính xác! ✨</b><br>${q.e}`;
+            feedback.style.background = "#d4edda";
+            score += 10;
+        } else {
+            options[selectedIdx].classList.add('wrong');
+            options[q.c].classList.add('correct'); // Hiện đáp án đúng
+            feedback.innerHTML = `<b style="color:var(--error)">Sai rồi! ❌</b><br>Đáp án đúng là: <b>${q.a[q.c]}</b>.<br>${q.e}`;
+            feedback.style.background = "#f8d7da";
+        }
+        
+        feedback.style.display = "block";
+        document.getElementById('next-btn').style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        showQuestion();
+    }
+</script>
+</body>
+</html>
